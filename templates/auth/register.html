@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Inscription{% endblock %}
+{% block content %}
+<div class="auth-box card">
+  <h1>Créer un compte</h1>
+  <form method="post" novalidate data-validate id="registerForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <fieldset class="role-choice">
+      <legend>Type de compte</legend>
+      <label><input type="radio" name="role" value="etudiant" {{ 'checked' if form.get('role') != 'entreprise' }}> Étudiant</label>
+      <label><input type="radio" name="role" value="entreprise" {{ 'checked' if form.get('role') == 'entreprise' }}> Entreprise</label>
+    </fieldset>
+    <div data-role-section="etudiant">
+      <label for="full_name">Nom complet</label>
+      <input id="full_name" name="full_name" value="{{ form.get('full_name','') }}" minlength="3" maxlength="100">
+    </div>
+    <div data-role-section="entreprise">
+      <label for="company_name">Nom de l'entreprise</label>
+      <input id="company_name" name="company_name" value="{{ form.get('company_name','') }}" minlength="2" maxlength="120">
+    </div>
+    <label for="email">Adresse e-mail</label>
+    <input id="email" type="email" name="email" value="{{ form.get('email','') }}" required maxlength="120" autocomplete="email">
+    <label for="password">Mot de passe <span class="muted">(8 caractères minimum, une lettre et un chiffre)</span></label>
+    <input id="password" type="password" name="password" required minlength="8" autocomplete="new-password">
+    <label for="confirm_password">Confirmer le mot de passe</label>
+    <input id="confirm_password" type="password" name="confirm_password" required autocomplete="new-password">
+    <button class="btn btn-primary btn-block" type="submit">Créer mon compte</button>
+  </form>
+  <p class="muted">Déjà inscrit ? <a href="{{ url_for('auth.login') }}">Connectez-vous</a></p>
+</div>
+{% endblock %}
