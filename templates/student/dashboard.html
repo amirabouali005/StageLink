@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_macros.html" import status_badge %}
+{% block title %}Mon espace{% endblock %}
+{% block content %}
+<h1>Bonjour {{ student.full_name }}</h1>
+{% if missing %}
+<div class="alert alert-info">Votre profil est incomplet (manque : {{ missing|join(', ') }}). <a href="{{ url_for('student.profile') }}">Compléter mon profil</a></div>
+{% endif %}
+<div class="stat-grid">
+  <div class="stat"><span>{{ total }}</span>candidature{{ 's' if total != 1 }}</div>
+  {% for code, label in STATUTS.items() %}<div class="stat"><span>{{ counts[code] }}</span>{{ label|lower }}</div>{% endfor %}
+</div>
+<div class="section-head"><h2>Dernières candidatures</h2><a href="{{ url_for('student.applications') }}">Tout l'historique</a></div>
+{% if latest %}
+<div class="card table-wrap"><table>
+  <thead><tr><th>Offre</th><th>Entreprise</th><th>Date</th><th>Statut</th></tr></thead>
+  <tbody>{% for a in latest %}<tr>
+    <td><a href="{{ url_for('public.offer_detail', id_internship=a.id_internship) }}">{{ a.internship.title }}</a></td>
+    <td>{{ a.internship.company.company_name }}</td><td>{{ a.created_at.strftime('%d/%m/%Y') }}</td><td>{{ status_badge(a.status) }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<div class="empty"><p>Vous n'avez pas encore postulé.</p><a class="btn btn-primary" href="{{ url_for('public.offers') }}">Parcourir les offres</a></div>
+{% endif %}
+{% endblock %}

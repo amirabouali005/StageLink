@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1>Notifications</h1>
+{% if notifications %}
+<ul class="notif-list">{% for n in notifications %}
+  <li class="card {{ 'unread' if not n.is_read }}"><p>{{ n.message }}</p><span class="muted">{{ n.created_at.strftime('%d/%m/%Y à %H:%M') }}</span></li>{% endfor %}</ul>
+{% else %}<div class="empty"><p>Aucune notification. Vous serez prévenu à chaque changement de statut d'une candidature.</p></div>{% endif %}
+{% endblock %}

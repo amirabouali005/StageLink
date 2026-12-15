@@ -1,0 +1,61 @@
+{% extends "base.html" %}{% from "_macros.html" import csrf %}
+{% block title %}{{ offer.title }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('public.offers') }}">‹ Retour aux offres</a>
+<div class="detail-layout">
+  <article class="card">
+    {% if not offer.is_published %}<div class="alert alert-warning">Cette offre est masquée par l'administrateur : elle n'est pas visible du public.</div>{% endif %}
+    <h1>{{ offer.title }}</h1>
+    <p class="muted">{{ offer.company.company_name }}{% if offer.company.sector %} · {{ offer.company.sector }}{% endif %}</p>
+    <ul class="tags">
+      <li class="tag">{{ offer.domain }}</li><li class="tag">{{ offer.region }}</li>
+      <li class="tag">{{ offer.internship_type }}</li><li class="tag">{{ offer.duration_months }} mois</li>
+    </ul>
+    <h2>Description du stage</h2>
+    <p class="prewrap">{{ offer.description }}</p>
+    <h2>Compétences demandées</h2>
+    {% if offer.skills %}<ul class="tags">{% for s in offer.skills %}<li class="tag tag-skill">{{ s.name }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">Aucune compétence précisée.</p>{% endif %}
+    <p class="muted">Publiée le {{ offer.created_at.strftime('%d/%m/%Y') }}</p>
+  </article>
+
+  <aside>
+    <div class="card">
+      <h3>À propos de l'entreprise</h3>
+      <p><strong>{{ offer.company.company_name }}</strong></p>
+      {% if offer.company.address %}<p class="muted">{{ offer.company.address }}</p>{% endif %}
+      {% if offer.company.description %}<p>{{ offer.company.description|truncate(250) }}</p>{% endif %}
+      {% if offer.company.website %}<p><a href="{{ offer.company.website }}" target="_blank" rel="noopener noreferrer">Site web</a></p>{% endif %}
+    </div>
+
+    <div class="card">
+      {% if not current_user.is_authenticated %}
+        <h3>Postuler à cette offre</h3>
+        <p>Connectez-vous avec un compte étudiant pour déposer votre candidature.</p>
+        <a class="btn btn-primary btn-block" href="{{ url_for('auth.login', next=request.path) }}">Se connecter</a>
+        <a class="btn btn-outline btn-block" href="{{ url_for('auth.register', role='etudiant') }}">Créer un compte étudiant</a>
+      {% elif current_user.role == 'etudiant' %}
+        {% if match is not none %}
+          <h3>Correspondance avec votre profil</h3>
+          <div class="meter" role="img" aria-label="{{ match }} %"><span style="width: {{ match }}%"></span></div>
+          <p class="muted">{{ match }} % des compétences demandées figurent dans votre profil. Indicateur donné à titre informatif uniquement.</p>
+        {% endif %}
+        {% if already_applied %}
+          <p class="alert alert-info">Vous avez déjà postulé à cette offre.</p>
+          <a class="btn btn-outline btn-block" href="{{ url_for('student.applications') }}">Voir mes candidatures</a>
+        {% elif offer.is_published %}
+          <h3>Postuler</h3>
+          <form method="post" action="{{ url_for('student.apply', id_internship=offer.id_internship) }}">
+            {{ csrf() }}
+            <label for="message">Message au recruteur (facultatif)</label>
+            <textarea id="message" name="message" rows="4" maxlength="2000" placeholder="Présentez votre motivation en quelques lignes"></textarea>
+            <button class="btn btn-accent btn-block" type="submit">Envoyer ma candidature</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <p class="muted">Seuls les comptes étudiants peuvent postuler.</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}
