@@ -1,0 +1,27 @@
+{# Petits composants réutilisés dans plusieurs pages #}
+{% macro offer_card(o) %}
+<article class="card offer-card">
+  <div class="offer-head">
+    <div class="avatar">{{ o.company.company_name[0]|upper }}</div>
+    <div>
+      <h3><a href="{{ url_for('public.offer_detail', id_internship=o.id_internship) }}">{{ o.title }}</a></h3>
+      <p class="muted">{{ o.company.company_name }}</p>
+    </div>
+  </div>
+  <ul class="tags">
+    <li class="tag">{{ o.region }}</li><li class="tag">{{ o.internship_type }}</li><li class="tag">{{ o.duration_months }} mois</li>
+  </ul>
+  <p class="excerpt">{{ o.description|truncate(130) }}</p>
+  <a class="btn btn-outline btn-sm" href="{{ url_for('public.offer_detail', id_internship=o.id_internship) }}">Voir l'offre</a>
+</article>
+{% endmacro %}
+
+{% macro status_badge(code) %}<span class="badge badge-{{ code }}">{{ STATUTS[code] }}</span>{% endmacro %}
+
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro delete_form(action, label, question) %}
+<form method="post" action="{{ action }}" data-confirm="{{ question }}" class="inline">
+  {{ csrf() }}<button class="btn btn-danger btn-sm" type="submit">{{ label }}</button>
+</form>
+{% endmacro %}

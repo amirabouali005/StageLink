@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% from "_macros.html" import offer_card %}
+{% block title %}Offres de stage{% endblock %}
+{% block content %}
+<h1>Offres de stage</h1>
+<form class="card filters" method="get" action="{{ url_for('public.offers') }}">
+  <input type="search" name="q" value="{{ args.get('q','') }}" placeholder="Mots-clés (titre, entreprise, compétence)" aria-label="Mots-clés">
+  <select name="domain" aria-label="Domaine"><option value="">Tous les domaines</option>
+    {% for d in DOMAINES %}<option {{ 'selected' if args.get('domain')==d }}>{{ d }}</option>{% endfor %}</select>
+  <select name="region" aria-label="Région"><option value="">Toutes les régions</option>
+    {% for r in REGIONS %}<option {{ 'selected' if args.get('region')==r }}>{{ r }}</option>{% endfor %}</select>
+  <select name="type" aria-label="Type de stage"><option value="">Tous les types</option>
+    {% for t in TYPES_STAGE %}<option {{ 'selected' if args.get('type')==t }}>{{ t }}</option>{% endfor %}</select>
+  <select name="duration" aria-label="Durée"><option value="">Toutes durées</option>
+    {% for d in DUREES %}<option value="{{ d }}" {{ 'selected' if args.get('duration')==d|string }}>{{ d }} mois</option>{% endfor %}</select>
+  <button class="btn btn-primary" type="submit">Filtrer</button>
+  <a class="btn btn-ghost" href="{{ url_for('public.offers') }}">Réinitialiser</a>
+</form>
+
+<p class="muted">{{ pagination.total }} offre{{ 's' if pagination.total != 1 }} trouvée{{ 's' if pagination.total != 1 }}</p>
+{% if pagination.items %}
+<div class="grid">{% for o in pagination.items %}{{ offer_card(o) }}{% endfor %}</div>
+<nav class="pagination" aria-label="Pagination">
+  {% if pagination.has_prev %}<a class="btn btn-outline btn-sm" href="{{ url_for('public.offers', page=pagination.prev_num, **filters) }}">Précédent</a>{% endif %}
+  <span>Page {{ pagination.page }} / {{ pagination.pages }}</span>
+  {% if pagination.has_next %}<a class="btn btn-outline btn-sm" href="{{ url_for('public.offers', page=pagination.next_num, **filters) }}">Suivant</a>{% endif %}
+</nav>
+{% else %}
+<div class="empty"><p>Aucune offre ne correspond à votre recherche. Essayez d'autres mots-clés ou retirez un filtre.</p></div>
+{% endif %}
+{% endblock %}

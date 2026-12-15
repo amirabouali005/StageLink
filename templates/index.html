@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_macros.html" import offer_card %}
+{% block title %}Accueil{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Trouvez le stage qui lance votre parcours.</h1>
+    <p class="lead">StageLink réunit les étudiants et les entreprises de Tunisie : parcourez les offres, postulez en quelques clics et suivez chaque réponse.</p>
+    <form class="search-bar" action="{{ url_for('public.offers') }}" method="get">
+      <input type="search" name="q" placeholder="Métier, entreprise ou compétence (ex. Python)" aria-label="Rechercher une offre">
+      <button class="btn btn-accent" type="submit">Rechercher</button>
+    </form>
+  </div>
+  <dl class="hero-stats">
+    <div><dt>offres publiées</dt><dd>{{ stats.offres }}</dd></div>
+    <div><dt>entreprises</dt><dd>{{ stats.entreprises }}</dd></div>
+    <div><dt>étudiants inscrits</dt><dd>{{ stats.etudiants }}</dd></div>
+  </dl>
+</section>
+
+<section>
+  <div class="section-head"><h2>Offres récentes</h2><a href="{{ url_for('public.offers') }}">Toutes les offres</a></div>
+  {% if recent %}
+  <div class="grid">{% for o in recent %}{{ offer_card(o) }}{% endfor %}</div>
+  {% else %}
+  <div class="empty"><p>Aucune offre publiée pour le moment.</p></div>
+  {% endif %}
+</section>
+
+<section class="two-col">
+  <div class="card"><h3>Vous êtes étudiant ?</h3><p>Créez votre profil, ajoutez vos compétences et votre CV, puis postulez aux offres qui vous correspondent.</p>
+    <a class="btn btn-primary" href="{{ url_for('auth.register', role='etudiant') }}">Créer mon compte étudiant</a></div>
+  <div class="card"><h3>Vous recrutez ?</h3><p>Présentez votre entreprise, publiez vos offres de stage et examinez les candidatures reçues.</p>
+    <a class="btn btn-primary" href="{{ url_for('auth.register', role='entreprise') }}">Créer mon compte entreprise</a></div>
+</section>
+{% endblock %}
